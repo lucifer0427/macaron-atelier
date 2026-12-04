@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Macaron Atelier — 馬卡龍點心工坊</title>
+  <meta name="description" content="A tactile French macaron patisserie mini-game with 32 collectible endings." />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🩷</text></svg>" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Noto+Sans+JP:wght@400;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Bar -->
+    <header class="top-bar">
+      <div class="brand">
+        <span class="brand-badge" aria-hidden="true">🧁</span>
+        <div>
+          <h1 class="brand-title" data-i18n="title">Macaron Atelier</h1>
+          <p class="brand-sub" data-i18n="subtitle">法式馬卡龍工坊</p>
+        </div>
+      </div>
+
+      <div class="top-actions">
+        <button type="button" id="btn-endings" class="pill-btn pill-accent">
+          <span aria-hidden="true">📖</span>
+          <span data-i18n="endingsBtn">圖鑑</span>
+          <strong id="endings-count">0 / 32</strong>
+        </button>
+
+        <button type="button" id="btn-help" class="icon-btn" aria-label="How to play" title="How to play">
+          ?
+        </button>
+
+        <button type="button" id="btn-sound" class="icon-btn" aria-pressed="true" aria-label="Toggle sound" title="Sound">
+          🔊
+        </button>
+
+        <div class="lang-switch" role="group" aria-label="Language">
+          <button type="button" class="lang-btn is-active" data-lang="zh">中</button>
+          <button type="button" class="lang-btn" data-lang="en">EN</button>
+          <button type="button" class="lang-btn" data-lang="ja">日</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Stepper / Station Progress -->
+    <nav class="stepper" aria-label="Patisserie Stations">
+      <div class="step-item is-active" data-step="0">
+        <span class="step-num">1</span>
+        <span class="step-label" data-i18n="stepMix">拌麵糊</span>
+      </div>
+      <div class="step-item" data-step="1">
+        <span class="step-num">2</span>
+        <span class="step-label" data-i18n="stepPipe">擠花</span>
+      </div>
+      <div class="step-item" data-step="2">
+        <span class="step-num">3</span>
+        <span class="step-label" data-i18n="stepRest">晾皮</span>
+      </div>
+      <div class="step-item" data-step="3">
+        <span class="step-num">4</span>
+        <span class="step-label" data-i18n="stepBake">烘烤</span>
+      </div>
+      <div class="step-item" data-step="4">
+        <span class="step-num">5</span>
+        <span class="step-label" data-i18n="stepFill">夾餡裝飾</span>
+      </div>
+    </nav>
+
+    <!-- Main Patisserie Bench -->
+    <main class="bench-layout">
+      <!-- Interactive Stage Viewport -->
+      <section class="stage-card" aria-live="polite">
+        <div class="stage-header">
+          <span id="stage-badge" class="stage-badge">STEP 1</span>
+          <p id="stage-hint" class="stage-hint"></p>
+        </div>
+
+        <div id="stage-viewport" class="stage-viewport">
+          <div id="svg-stage" class="svg-stage"></div>
+          <canvas id="fx-canvas" class="fx-canvas" aria-hidden="true"></canvas>
+          <div id="floating-callouts" class="floating-callouts" aria-hidden="true"></div>
+        </div>
+
+        <!-- Status Meter Bar -->
+        <div id="meter-panel" class="meter-panel">
+          <div class="meter-row">
+            <span id="meter-label" class="meter-label"></span>
+            <span id="meter-value" class="meter-value">0%</span>
+          </div>
+          <div class="meter-track">
+            <div id="meter-sweet-zone" class="meter-sweet-zone"></div>
+            <div id="meter-fill" class="meter-fill"></div>
+          </div>
+          <div id="meter-sub-row" class="meter-sub-row" hidden>
+            <span id="meter-sub-label"></span>
+            <span id="meter-sub-value"></span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Controls & Ingredient Tray -->
+      <aside class="controls-card">
+        <div id="controls-body" class="controls-body"></div>
+
+        <div class="controls-footer">
+          <button type="button" id="btn-reset" class="btn-secondary">
+            <span aria-hidden="true">↺</span>
+            <span data-i18n="resetBtn">重做</span>
+          </button>
+          <button type="button" id="btn-next" class="btn-primary">
+            <span id="btn-next-label" data-i18n="nextBtn">下一步</span>
+            <span aria-hidden="true">→</span>
+          </button>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <!-- Result / Ending Modal -->
+  <dialog id="result-dialog" class="game-dialog" closedby="any" aria-labelledby="result-title">
+    <div class="dialog-inner result-inner">
+      <button type="button" class="dialog-close" data-close-dialog="result-dialog" aria-label="Close">✕</button>
+      <div class="result-tag-row">
+        <span id="result-category" class="result-category"></span>
+        <span id="result-new-badge" class="result-new-badge" hidden>NEW!</span>
+      </div>
+      <div id="result-preview" class="result-preview"></div>
+      <h1 id="result-title" class="result-title"></h1>
+      <p id="result-stars" class="result-stars" aria-label="Rating"></p>
+      <p id="result-desc" class="result-desc"></p>
+      <div class="result-meta" id="result-meta"></div>
+      <div class="dialog-actions">
+        <button type="button" id="btn-result-collection" class="btn-secondary" data-i18n="viewCollection">查看圖鑑</button>
+        <button type="button" id="btn-play-again" class="btn-primary" autofocus data-i18n="playAgain">再做一顆</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Endings Collection Modal -->
+  <dialog id="endings-dialog" class="game-dialog game-dialog-wide" closedby="any" aria-labelledby="endings-dialog-title">
+    <div class="dialog-inner">
+      <div class="dialog-header">
+        <div>
+          <h1 id="endings-dialog-title" class="dialog-title" data-i18n="collectionTitle">馬卡龍結局圖鑑</h1>
+          <p id="endings-progress-text" class="dialog-subtitle"></p>
+        </div>
+        <button type="button" class="dialog-close" data-close-dialog="endings-dialog" aria-label="Close" autofocus>✕</button>
+      </div>
+      <div class="collection-tabs" role="tablist" aria-label="Ending Categories">
+        <button type="button" class="col-tab is-active" data-cat="all" data-i18n="catAll">全部</button>
+        <button type="button" class="col-tab" data-cat="masterpiece" data-i18n="catMaster">👑 極品</button>
+        <button type="button" class="col-tab" data-cat="creative" data-i18n="catCreative">✨ 創意</button>
+        <button type="button" class="col-tab" data-cat="disaster" data-i18n="catDisaster">💥 事故</button>
+        <button type="button" class="col-tab" data-cat="cursed" data-i18n="catCursed">☠️ 黑暗</button>
+      </div>
+      <div id="endings-grid" class="endings-grid"></div>
+    </div>
+  </dialog>
+
+  <!-- How to Play Modal -->
+  <dialog id="help-dialog" class="game-dialog" closedby="any" aria-labelledby="help-title">
+    <div class="dialog-inner">
+      <div class="dialog-header">
+        <h1 id="help-title" class="dialog-title" data-i18n="helpTitle">甜點師傅手冊</h1>
+        <button type="button" class="dialog-close" data-close-dialog="help-dialog" aria-label="Close" autofocus>✕</button>
+      </div>
+      <ol class="help-list" id="help-list"></ol>
+      <div class="dialog-actions">
+        <button type="button" class="btn-primary" data-close-dialog="help-dialog" data-i18n="gotIt">開始製作！</button>
+      </div>
+    </div>
+  </dialog>
+
+  <script type="module" src="./src/game.js"></script>
+</body>
+</html>
