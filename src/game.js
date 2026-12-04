@@ -581,6 +581,9 @@ function renderCollection() {
 
 function resetGame() {
   audio.click();
+  swirlingInViewport = false;
+  pipingInViewport = false;
+  el.callouts.innerHTML = '';
   state = createInitialState();
   updateStepper();
   renderControls();

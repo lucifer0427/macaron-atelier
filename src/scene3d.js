@@ -586,6 +586,9 @@ export class MacaronScene3D {
   update(dt, state) {
     // Switch visible stage & camera preset on step change
     if (state.step !== this.lastStep) {
+      if (this.lastStep === 4 && state.step !== 4) {
+        this.currentLook.copy(this.controls.target);
+      }
       this.lastStep = state.step;
       this.mixGroup.visible = state.step === 0;
       this.matGroup.visible = state.step === 1 || state.step === 2;
@@ -605,6 +608,7 @@ export class MacaronScene3D {
         this.camTargetPos.set(0, 1.85, 4.4);
         this.camTargetLook.set(0, 0.85, 0);
       } else {
+        this.capAnim = state.capped ? 1 : 0;
         this.camTargetPos.set(0, 2.25, 3.55);
         this.camTargetLook.set(0, 0.55, 0);
         this.controls.target.set(0, 0.55, 0);
@@ -642,18 +646,24 @@ export class MacaronScene3D {
       this.spatulaPivot.rotation.y = (state.stirAngle * Math.PI) / 180;
       this.swirlMesh.rotation.z = (state.stirAngle * Math.PI) / 180;
 
-      // Sync mix-in flecks
+      // Sync mix-in flecks using shared geometry & cached materials
       const key = state.mixins.join(',');
       if (this._lastMixinKey !== key) {
         this._lastMixinKey = key;
         this.mixinGroup.clear();
-        const colorMap = { chili: 0xd92b2b, goldDust: 0xf7cf46, seaSalt: 0xffffff, poppingCandy: 0x5cc8ff };
+        if (!this._fleckGeo) {
+          this._fleckGeo = new THREE.BoxGeometry(0.06, 0.03, 0.06);
+          this._fleckMats = {
+            chili: new THREE.MeshStandardMaterial({ color: 0xd92b2b, roughness: 0.3 }),
+            goldDust: new THREE.MeshStandardMaterial({ color: 0xf7cf46, roughness: 0.2, metalness: 0.8 }),
+            seaSalt: new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.3 }),
+            poppingCandy: new THREE.MeshStandardMaterial({ color: 0x5cc8ff, roughness: 0.3 })
+          };
+        }
         state.mixins.forEach((m, idx) => {
+          const mat = this._fleckMats[m] || this._fleckMats.seaSalt;
           for (let j = 0; j < 6; j++) {
-            const fleck = new THREE.Mesh(
-              new THREE.BoxGeometry(0.06, 0.03, 0.06),
-              new THREE.MeshStandardMaterial({ color: colorMap[m] || 0xffffff, roughness: 0.3 })
-            );
+            const fleck = new THREE.Mesh(this._fleckGeo, mat);
             const ang = idx * 1.4 + j * 1.05;
             const rad = 0.25 + (j % 3) * 0.28;
             fleck.position.set(Math.cos(ang) * rad, 0, Math.sin(ang) * rad);
@@ -731,6 +741,7 @@ export class MacaronScene3D {
         pMesh.material.color.copy(pied);
 
         this.ovenCracks[i].visible = state.cracked;
+        this.ovenCracks[i].scale.setScalar(sz);
         this.ovenCracks[i].position.y = dome.position.y + puff * flat * sz * 0.52;
       });
 
