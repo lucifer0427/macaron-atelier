@@ -381,9 +381,9 @@ function bindHoldButton(id, onChange) {
   btn.addEventListener('pointerup', stop);
   btn.addEventListener('pointercancel', stop);
   btn.addEventListener('pointerleave', stop);
-  // Keyboard accessibility: Space/Enter toggles or pulses
+  btn.addEventListener('blur', stop);
   btn.addEventListener('keydown', (e) => {
-    if (e.key === ' ' || e.key === 'Enter') {
+    if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) {
       btn.classList.add('is-pressing');
       onChange(true);
     }
@@ -419,19 +419,25 @@ function renderStage() {
   }
 }
 
-// Direct bowl swirling interaction on Stage 0
+// Direct bowl swirling interaction on Stage 0 (clientX/clientY works reliably on both touch & mouse)
 let swirlingInViewport = false;
+let lastSwirlX = 0;
+let lastSwirlY = 0;
 el.stageViewport.addEventListener('pointerdown', (e) => {
   if (state.step === 0) {
     swirlingInViewport = true;
+    lastSwirlX = e.clientX;
+    lastSwirlY = e.clientY;
     el.stageViewport.setPointerCapture(e.pointerId);
   }
 });
 el.stageViewport.addEventListener('pointermove', (e) => {
   if (state.step === 0 && swirlingInViewport) {
-    const dist = Math.hypot(e.movementX, e.movementY);
+    const dist = Math.hypot(e.clientX - lastSwirlX, e.clientY - lastSwirlY);
+    lastSwirlX = e.clientX;
+    lastSwirlY = e.clientY;
     if (dist > 1) {
-      advanceMix(dist * 0.12);
+      advanceMix(Math.min(25, dist) * 0.12);
     }
   }
 });
@@ -517,13 +523,14 @@ function renderCollection() {
     ? ENDINGS
     : ENDINGS.filter((e) => e.cat === activeCollectionCat);
 
-  el.endingsGrid.innerHTML = list.map((e, idx) => {
+  el.endingsGrid.innerHTML = list.map((e) => {
+    const globalIdx = ENDINGS.indexOf(e) + 1;
     const isUnlocked = unlocked.has(e.id);
     const loc = e[lang] || e.en;
     return `
       <article class="ending-card ${isUnlocked ? '' : 'is-locked'}">
         <div class="ending-card-head">
-          <span>#${String(idx + 1).padStart(2, '0')}</span>
+          <span>#${String(globalIdx).padStart(2, '0')}</span>
           <span>${isUnlocked ? '★'.repeat(e.stars) : '🔒'}</span>
         </div>
         <h2 class="ending-card-title">${isUnlocked ? loc.title : s.lockedTitle}</h2>
@@ -543,10 +550,12 @@ function resetGame() {
 }
 
 // Simulation Loop
+let renderAccum = 0;
 function tick(now) {
   const dt = Math.min(0.05, (now - lastFrame) / 1000);
   lastFrame = now;
   const s = t();
+  const anyDialogOpen = el.helpDialog.open || el.endingsDialog.open || el.resultDialog.open;
   let dirty = false;
 
   if (state.step === 0 && state.isStirring) {
@@ -581,7 +590,7 @@ function tick(now) {
     }
   }
 
-  if (state.step === 3) {
+  if (state.step === 3 && !anyDialogOpen) {
     const rate = state.heat === 'hi' ? 13.5 : state.heat === 'mid' ? 7.8 : 4.2;
     state.bakeProgress = Math.min(105, state.bakeProgress + dt * rate);
 
@@ -628,8 +637,12 @@ function tick(now) {
   }
 
   if (dirty) {
-    renderStage();
     updateMeters();
+    renderAccum += dt;
+    if (renderAccum >= 0.04) {
+      renderAccum = 0;
+      renderStage();
+    }
     if (state.step === 1) {
       const btn = document.querySelector(`[data-shell="${state.activeShell}"] span`);
       if (btn) {

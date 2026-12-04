@@ -118,8 +118,8 @@ export function renderStageSVG(state) {
     const r2 = 10 + state.shellSizes[1] * 0.42;
     const spread = state.mixProgress > 75 ? 1.18 : 1;
     const bubbleCount = state.bubbles;
-    const bubbleDots = (cx, cy, r) => {
-      if (state.shellSizes[0] < 10) return '';
+    const bubbleDots = (cx, cy, r, shellSize) => {
+      if (shellSize < 10) return '';
       let b = '';
       for (let i = 0; i < bubbleCount; i++) {
         const ang = i * 1.9;
@@ -143,13 +143,13 @@ export function renderStageSVG(state) {
         ${state.shellSizes[0] > 2 ? `
           <ellipse cx="132" cy="166" rx="${(r1 * spread).toFixed(1)}" ry="${(r1 * 0.63 * spread).toFixed(1)}" fill="${pal.base}" stroke="${pal.shade}" stroke-width="2.5"/>
           <ellipse cx="126" cy="158" rx="${(r1 * 0.45).toFixed(1)}" ry="${(r1 * 0.22).toFixed(1)}" fill="${pal.hi}" opacity="0.75"/>
-          ${bubbleDots(132, 164, r1)}
+          ${bubbleDots(132, 164, r1, state.shellSizes[0])}
         ` : ''}
         <!-- Piped Shell 2 -->
         ${state.shellSizes[1] > 2 ? `
           <ellipse cx="268" cy="166" rx="${(r2 * spread).toFixed(1)}" ry="${(r2 * 0.63 * spread).toFixed(1)}" fill="${pal.base}" stroke="${pal.shade}" stroke-width="2.5"/>
           <ellipse cx="262" cy="158" rx="${(r2 * 0.45).toFixed(1)}" ry="${(r2 * 0.22).toFixed(1)}" fill="${pal.hi}" opacity="0.75"/>
-          ${bubbleDots(268, 164, r2)}
+          ${bubbleDots(268, 164, r2, state.shellSizes[1])}
         ` : ''}
         <!-- Piping Bag -->
         <g transform="translate(${activeX}, ${state.isPiping ? 95 : 78})">
@@ -163,8 +163,8 @@ export function renderStageSVG(state) {
 
   // Stage 2: Resting / Skinning
   if (state.step === 2) {
-    const r1 = 16 + state.shellSizes[0] * 0.42;
-    const r2 = 16 + state.shellSizes[1] * 0.42;
+    const r1 = 10 + state.shellSizes[0] * 0.42;
+    const r2 = 10 + state.shellSizes[1] * 0.42;
     const glossOpacity = Math.max(0.15, 0.85 - (state.skinProgress / 100) * 0.7);
     return `
       <svg viewBox="0 0 400 300" aria-label="Resting macaron shells">
@@ -244,6 +244,8 @@ export function renderFinishedMacaronSVG(state, compact = false) {
   const fillH = Math.min(22, (state.fillingAmount / 100) * 20);
   const overflow = state.fillingAmount > 82;
   const topY = state.capped ? 148 - fillH : 88;
+  const avgSize = (state.shellSizes[0] + state.shellSizes[1]) / 2 || 55;
+  const macScale = avgSize < 34 ? 0.72 : avgSize > 78 ? 1.24 : 1;
 
   const garnishMarkup = () => {
     let g = '';
@@ -281,39 +283,41 @@ export function renderFinishedMacaronSVG(state, compact = false) {
         <ellipse cx="200" cy="212" rx="138" ry="44" fill="#efe6de" stroke="#c9b6a6" stroke-width="3"/>
         <ellipse cx="200" cy="208" rx="108" ry="30" fill="#faf5f0" stroke="#dfd0c2" stroke-width="2"/>
       `}
-      <!-- Shadow under macaron -->
-      <ellipse cx="200" cy="204" rx="64" ry="15" fill="#c9b29e" opacity="0.45"/>
+      <g transform="translate(200, 195) scale(${macScale}) translate(-200, -195)">
+        <!-- Shadow under macaron -->
+        <ellipse cx="200" cy="204" rx="64" ry="15" fill="#c9b29e" opacity="0.45"/>
 
-      <!-- Bottom Shell (upside down) -->
-      <g transform="translate(200, 186)">
-        <path d="M-54 -14 C-54 14, 54 14, 54 -14 Z" fill="${bPal.base}" stroke="${bPal.shade}" stroke-width="2.5"/>
-        ${piedH > 1.5 ? `
-          <rect x="-52" y="${-14 - piedH * 0.7}" width="104" height="${piedH * 0.85}" rx="4" fill="${bPal.pied}" stroke="${bPal.shade}" stroke-width="2"/>
-        ` : ''}
-      </g>
-
-      <!-- Filling Layer -->
-      ${state.fillingAmount > 4 ? `
-        <g transform="translate(200, ${172 - piedH * 0.7})">
-          <rect x="${overflow ? -60 : -50}" y="${-fillH}" width="${overflow ? 120 : 100}" height="${fillH + 4}" rx="${Math.min(12, fillH / 2 + 2)}" fill="${fillCol}" stroke="#4a2c20" stroke-width="2"/>
-          ${overflow ? `<path d="M-32 0 Q-26 16 -18 0 M14 0 Q22 18 30 0" fill="${fillCol}" stroke="#4a2c20" stroke-width="1.5"/>` : ''}
+        <!-- Bottom Shell (upside down) -->
+        <g transform="translate(200, 186)">
+          <path d="M-54 -14 C-54 14, 54 14, 54 -14 Z" fill="${bPal.base}" stroke="${bPal.shade}" stroke-width="2.5"/>
+          ${piedH > 1.5 ? `
+            <rect x="-52" y="${-14 - piedH * 0.7}" width="104" height="${piedH * 0.85}" rx="4" fill="${bPal.pied}" stroke="${bPal.shade}" stroke-width="2"/>
+          ` : ''}
         </g>
-      ` : ''}
 
-      <!-- Top Shell -->
-      <g transform="translate(200, ${topY})">
-        ${piedH > 1.5 ? `
-          <path d="M-53 0 L-50 ${-piedH} L50 ${-piedH} L53 0 Z" fill="${bPal.pied}" stroke="${bPal.shade}" stroke-width="2"/>
+        <!-- Filling Layer -->
+        ${state.fillingAmount > 4 ? `
+          <g transform="translate(200, ${172 - piedH * 0.7})">
+            <rect x="${overflow ? -60 : -50}" y="${-fillH}" width="${overflow ? 120 : 100}" height="${fillH + 4}" rx="${Math.min(12, fillH / 2 + 2)}" fill="${fillCol}" stroke="#4a2c20" stroke-width="2"/>
+            ${overflow ? `<path d="M-32 0 Q-26 16 -18 0 M14 0 Q22 18 30 0" fill="${fillCol}" stroke="#4a2c20" stroke-width="1.5"/>` : ''}
+          </g>
         ` : ''}
-        <path d="M-54 ${-piedH + 1} C-54 ${-piedH - 34 * flat}, 54 ${-piedH - 34 * flat}, 54 ${-piedH + 1} Z" fill="${bPal.base}" stroke="${bPal.shade}" stroke-width="2.5"/>
-        <ellipse cx="-16" cy="${-piedH - 16 * flat}" rx="18" ry="6" fill="${bPal.hi}" opacity="0.5"/>
-        ${state.cracked ? `
-          <path d="M-15 ${-piedH - 25 * flat} L-2 ${-piedH - 12 * flat} L10 ${-piedH - 20 * flat} L20 ${-piedH - 6 * flat}"
-            fill="none" stroke="#4a281d" stroke-width="2.5" stroke-linecap="round"/>
-        ` : ''}
+
+        <!-- Top Shell -->
+        <g transform="translate(200, ${topY})">
+          ${piedH > 1.5 ? `
+            <path d="M-53 0 L-50 ${-piedH} L50 ${-piedH} L53 0 Z" fill="${bPal.pied}" stroke="${bPal.shade}" stroke-width="2"/>
+          ` : ''}
+          <path d="M-54 ${-piedH + 1} C-54 ${-piedH - 34 * flat}, 54 ${-piedH - 34 * flat}, 54 ${-piedH + 1} Z" fill="${bPal.base}" stroke="${bPal.shade}" stroke-width="2.5"/>
+          <ellipse cx="-16" cy="${-piedH - 16 * flat}" rx="18" ry="6" fill="${bPal.hi}" opacity="0.5"/>
+          ${state.cracked ? `
+            <path d="M-15 ${-piedH - 25 * flat} L-2 ${-piedH - 12 * flat} L10 ${-piedH - 20 * flat} L20 ${-piedH - 6 * flat}"
+              fill="none" stroke="#4a281d" stroke-width="2.5" stroke-linecap="round"/>
+          ` : ''}
+        </g>
+
+        ${garnishMarkup()}
       </g>
-
-      ${garnishMarkup()}
     </svg>
   `;
 }
