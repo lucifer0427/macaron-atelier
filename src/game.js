@@ -779,6 +779,13 @@ el.btnResultCollection.addEventListener('click', () => {
   el.endingsDialog.showModal();
 });
 
+// Unlock Web Audio API on first user gesture (required by mobile & desktop browsers)
+const unlockAudioOnce = () => {
+  audio.unlock();
+};
+window.addEventListener('pointerdown', unlockAudioOnce, { once: true, capture: true });
+window.addEventListener('keydown', unlockAudioOnce, { once: true, capture: true });
+
 // Boot
 applyI18nStatic();
 updateStepper();
