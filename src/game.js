@@ -88,7 +88,11 @@ function saveUnlocked(set) {
 function loadStats() {
   try {
     const raw = localStorage.getItem(STORAGE_STATS);
-    return raw ? JSON.parse(raw) : { score: 0, streak: 0 };
+    const parsed = raw ? JSON.parse(raw) : null;
+    return {
+      score: Number.isFinite(Number(parsed?.score)) ? Number(parsed.score) : 0,
+      streak: Number.isFinite(Number(parsed?.streak)) ? Number(parsed.streak) : 0
+    };
   } catch {
     return { score: 0, streak: 0 };
   }
@@ -433,6 +437,9 @@ function bindHoldButton(id, onChange) {
   if (!btn) return;
   const start = (e) => {
     e.preventDefault();
+    if (e.pointerId != null && btn.setPointerCapture) {
+      try { btn.setPointerCapture(e.pointerId); } catch { /* ignore */ }
+    }
     btn.classList.add('is-pressing');
     onChange(true);
   };
@@ -443,7 +450,7 @@ function bindHoldButton(id, onChange) {
   btn.addEventListener('pointerdown', start);
   btn.addEventListener('pointerup', stop);
   btn.addEventListener('pointercancel', stop);
-  btn.addEventListener('pointerleave', stop);
+  btn.addEventListener('lostpointercapture', stop);
   btn.addEventListener('blur', stop);
   btn.addEventListener('keydown', (e) => {
     if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) {

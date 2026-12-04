@@ -5,7 +5,12 @@ export class ParticleFX {
     this.particles = [];
     this.raf = null;
     this.resize();
-    window.addEventListener('resize', () => this.resize());
+    if (typeof ResizeObserver !== 'undefined') {
+      this.ro = new ResizeObserver(() => this.resize());
+      this.ro.observe(canvas);
+    } else {
+      window.addEventListener('resize', () => this.resize());
+    }
   }
 
   resize() {
