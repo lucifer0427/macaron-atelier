@@ -110,7 +110,21 @@ export const STRINGS = {
       creative: '✨ 創意風味',
       disaster: '💥 烘焙事故',
       cursed: '☠️ 黑暗料理'
-    }
+    },
+    modeOrder: '📋 訂單挑戰',
+    modeFree: '🎨 自由創作',
+    newOrderBtn: '換單',
+    scoreLabel: '評價',
+    streakLabel: '連勝',
+    orderCheckFlavor: '餅殼',
+    orderCheckFilling: '內餡',
+    orderCheckGarnish: '裝飾',
+    orderCheckCraft: '職人品質',
+    orderRankLabel: '訂單評價',
+    batterLumpy: '粗顆粒',
+    batterRibbon: '✨ 緞帶狀',
+    batterOver: '💦 消泡過頭',
+    goldenWindow: '✨ 黃金出爐時機！'
   },
   en: {
     title: 'Macaron Atelier',
@@ -220,7 +234,21 @@ export const STRINGS = {
       creative: '✨ Creative',
       disaster: '💥 Disaster',
       cursed: '☠️ Cursed'
-    }
+    },
+    modeOrder: '📋 Orders',
+    modeFree: '🎨 Free Bake',
+    newOrderBtn: 'Skip',
+    scoreLabel: 'Score',
+    streakLabel: 'Streak',
+    orderCheckFlavor: 'Shell',
+    orderCheckFilling: 'Filling',
+    orderCheckGarnish: 'Garnish',
+    orderCheckCraft: 'Craft',
+    orderRankLabel: 'Order Rank',
+    batterLumpy: 'Lumpy',
+    batterRibbon: '✨ Ribbon',
+    batterOver: '💦 Over-mixed',
+    goldenWindow: '✨ Golden Window!'
   },
   ja: {
     title: 'Macaron Atelier',
@@ -330,6 +358,20 @@ export const STRINGS = {
       creative: '✨ 創作',
       disaster: '💥 失敗',
       cursed: '☠️ 闇料理'
-    }
+    },
+    modeOrder: '📋 注文モード',
+    modeFree: '🎨 自由制作',
+    newOrderBtn: '変更',
+    scoreLabel: 'スコア',
+    streakLabel: '連続',
+    orderCheckFlavor: '生地',
+    orderCheckFilling: 'クリーム',
+    orderCheckGarnish: '飾り',
+    orderCheckCraft: '仕上がり',
+    orderRankLabel: '注文ランク',
+    batterLumpy: 'ダマあり',
+    batterRibbon: '✨ リボン状',
+    batterOver: '💦 混ぜすぎ',
+    goldenWindow: '✨ 焼き頃！'
   }
 };

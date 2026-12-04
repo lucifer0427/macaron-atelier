@@ -316,3 +316,39 @@ export function evaluateEnding(s) {
   if (s.flavor === 'lavender') return 'master_lavender';
   return 'master_vanilla';
 }
+
+export const ENDING_HINTS = {
+  cursed_kitchen_sink: { zh: '💡 未拌勻＋裂殼＋烤焦＋山葵內餡', en: '💡 Under-mixed + cracked + burnt + wasabi', ja: '💡 混ぜ不足＋割れ＋焦げ＋わさび' },
+  cursed_burnt_wasabi: { zh: '💡 烤焦＋擠入山葵醬', en: '💡 Burnt shell + wasabi filling', ja: '💡 黒焦げ＋わさびクリーム' },
+  cursed_goth_poison: { zh: '💡 竹炭＋辣椒粉＋山葵醬', en: '💡 Charcoal + ghost chili + wasabi', ja: '💡 竹炭＋激辛チリ＋わさび' },
+  cursed_pop_chili: { zh: '💡 跳跳糖＋魔鬼辣椒粉', en: '💡 Popping candy + ghost chili', ja: '💡 パチパチ飴＋激辛チリ' },
+  cursed_chili: { zh: '💡 麵糊加入魔鬼辣椒粉', en: '💡 Add ghost chili to batter', ja: '💡 生地に激辛チリを加える' },
+  cursed_wasabi: { zh: '💡 內餡選擇山葵醬', en: '💡 Pipe wasabi mayo filling', ja: '💡 わさびマヨを絞る' },
+  disaster_burnt: { zh: '💡 烤箱烤到 88% 以上焦黑', en: '💡 Bake past 88% until burnt', ja: '💡 88%以上まで焼き焦がす' },
+  disaster_raw: { zh: '💡 進烤箱不到 18% 就急著出爐', en: '💡 Take out before 18% baked', ja: '💡 18%未満で早めに取り出す' },
+  disaster_sticky: { zh: '💡 烘烤熟度介於 18%–41% 出爐', en: '💡 Take out between 18%–41%', ja: '💡 18%〜41%で取り出す' },
+  disaster_volcano: { zh: '💡 晾皮未達 50% 就進烤箱烤裂', en: '💡 Bake before 50% skin & crack', ja: '💡 乾燥50%未満で焼いて割る' },
+  disaster_drought: { zh: '💡 晾皮足夠但用 Hi 強火烤裂', en: '💡 Crack shells with Hi heat', ja: '💡 強火で焼いてひび割れさせる' },
+  disaster_pancake: { zh: '💡 麵糊拌超過 75% 消泡', en: '💡 Over-mix batter past 75%', ja: '💡 75%以上混ぜすぎる' },
+  disaster_lumpy: { zh: '💡 麵糊拌不到 35% 就擠花', en: '💡 Mix batter under 35%', ja: '💡 混ぜ具合35%未満で絞る' },
+  disaster_moon: { zh: '💡 擠花後少震盤，保留 3 個以上氣泡', en: '💡 Leave 3+ air bubbles unpopped', ja: '💡 気泡を3個以上残して焼く' },
+  disaster_rock: { zh: '💡 烘烤熟度達 74%–87% 過乾', en: '💡 Overbake to 74%–87%', ja: '💡 74%〜87%まで焼きすぎる' },
+  disaster_abstract: { zh: '💡 兩片餅殼大小差距超過 28%', en: '💡 Pipe two shells >28% apart in size', ja: '💡 2枚の大きさの差を28%以上にする' },
+  creative_open_tart: { zh: '💡 完美烘烤後不蓋頂部餅殼直接出餐', en: '💡 Serve without capping top shell', ja: '💡 上の生地を乗せずに完成させる' },
+  creative_naked: { zh: '💡 完全不擠內餡直接蓋殼出餐', en: '💡 Cap and serve with zero filling', ja: '💡 クリームなしでサンドする' },
+  creative_mini: { zh: '💡 兩片都擠成 34% 以下的迷你尺寸', en: '💡 Pipe tiny shells (<34% avg)', ja: '💡 平均34%未満のミニサイズに絞る' },
+  creative_giant: { zh: '💡 兩片都擠成 78% 以上的巨無霸尺寸', en: '💡 Pipe giant shells (>78% avg)', ja: '💡 平均78%以上の特大サイズに絞る' },
+  creative_overflow: { zh: '💡 內餡擠到 82% 以上爆漿', en: '💡 Pipe filling past 82%', ja: '💡 クリームを82%以上絞る' },
+  creative_diet: { zh: '💡 內餡只擠 6%–24% 的一丁點', en: '💡 Pipe tiny filling (6%–24%)', ja: '💡 クリームを6%〜24%だけ絞る' },
+  creative_popping: { zh: '💡 加入跳跳糖並完美製作', en: '💡 Perfect craft + popping candy', ja: '💡 パチパチ飴を入れて完璧に作る' },
+  creative_salted_caramel: { zh: '💡 加入海鹽＋焦糖海鹽內餡', en: '💡 Sea salt + salted caramel filling', ja: '💡 海塩＋塩キャラメルクリーム' },
+  creative_sugar_rush: { zh: '💡 同時加上 4 種以上裝飾', en: '💡 Add 4+ garnishes on top', ja: '💡 トッピングを4種類以上乗せる' },
+  creative_goth: { zh: '💡 竹炭口味完美製作（不加金箔）', en: '💡 Perfect charcoal without gold leaf', ja: '💡 竹炭を金箔なしで完璧に作る' },
+  master_versailles: { zh: '💡 完美工藝＋金粉或金箔', en: '💡 Perfect craft + gold dust/leaf', ja: '💡 完璧な工程＋金粉または金箔' },
+  master_vanilla: { zh: '💡 香草口味完美工藝出餐', en: '💡 Perfect vanilla patisserie craft', ja: '💡 バニラを完璧な工程で仕上げる' },
+  master_strawberry: { zh: '💡 草莓口味完美工藝出餐', en: '💡 Perfect strawberry craft', ja: '💡 苺を完璧な工程で仕上げる' },
+  master_matcha: { zh: '💡 宇治抹茶口味完美工藝出餐', en: '💡 Perfect matcha craft', ja: '💡 宇治抹茶を完璧な工程で仕上げる' },
+  master_chocolate: { zh: '💡 可可口味完美工藝出餐', en: '💡 Perfect chocolate craft', ja: '💡 ショコラを完璧な工程で仕上げる' },
+  master_lavender: { zh: '💡 薰衣草口味完美工藝出餐', en: '💡 Perfect lavender craft', ja: '💡 ラベンダーを完璧な工程で仕上げる' }
+};
+

@@ -2,11 +2,13 @@ import { STRINGS } from './i18n.js';
 import { audio } from './audio.js';
 import { ParticleFX } from './particles.js';
 import { FLAVOR_PALETTE, FILLING_COLORS, renderStageSVG, renderFinishedMacaronSVG } from './svg.js';
-import { ENDINGS, evaluateEnding } from './endings.js';
+import { ENDINGS, ENDING_HINTS, evaluateEnding } from './endings.js';
 import { MacaronScene3D } from './scene3d.js';
+import { generateOrder, evaluateOrder } from './orders.js';
 
 const STORAGE_ENDINGS = 'macaron_atelier_endings_v1';
 const STORAGE_LANG = 'macaron_atelier_lang_v1';
+const STORAGE_STATS = 'macaron_atelier_stats_v1';
 
 const el = {
   threeStage: document.getElementById('three-stage'),
@@ -32,6 +34,12 @@ const el = {
   endingsCount: document.getElementById('endings-count'),
   btnHelp: document.getElementById('btn-help'),
   btnSound: document.getElementById('btn-sound'),
+  orderTicket: document.getElementById('order-ticket'),
+  orderCustomer: document.getElementById('order-customer'),
+  orderChips: document.getElementById('order-chips'),
+  btnNewOrder: document.getElementById('btn-new-order'),
+  scoreVal: document.getElementById('score-val'),
+  streakVal: document.getElementById('streak-val'),
   resultDialog: document.getElementById('result-dialog'),
   resultCategory: document.getElementById('result-category'),
   resultNewBadge: document.getElementById('result-new-badge'),
@@ -40,6 +48,7 @@ const el = {
   resultStars: document.getElementById('result-stars'),
   resultDesc: document.getElementById('result-desc'),
   resultMeta: document.getElementById('result-meta'),
+  resultOrderBox: document.getElementById('result-order-box'),
   btnPlayAgain: document.getElementById('btn-play-again'),
   btnResultCollection: document.getElementById('btn-result-collection'),
   endingsDialog: document.getElementById('endings-dialog'),
@@ -76,11 +85,55 @@ function saveUnlocked(set) {
   }
 }
 
+function loadStats() {
+  try {
+    const raw = localStorage.getItem(STORAGE_STATS);
+    return raw ? JSON.parse(raw) : { score: 0, streak: 0 };
+  } catch {
+    return { score: 0, streak: 0 };
+  }
+}
+
+function saveStats(stats) {
+  try {
+    localStorage.setItem(STORAGE_STATS, JSON.stringify(stats));
+  } catch {
+    // ignore
+  }
+}
+
 let lang = localStorage.getItem(STORAGE_LANG) || 'zh';
 if (!STRINGS[lang]) lang = 'zh';
 
 const unlocked = loadUnlocked();
+let stats = loadStats();
+let gameMode = 'order';
+let currentOrder = generateOrder();
 let activeCollectionCat = 'all';
+
+function renderOrderBar() {
+  const s = t();
+  el.scoreVal.textContent = String(stats.score);
+  el.streakVal.textContent = String(stats.streak);
+  el.orderTicket.hidden = gameMode !== 'order';
+  document.querySelectorAll('.mode-btn').forEach((btn) => {
+    btn.classList.toggle('is-active', btn.dataset.mode === gameMode);
+  });
+
+  if (gameMode !== 'order') return;
+  const cust = currentOrder.customer;
+  el.orderCustomer.textContent = `${cust.icon} ${cust[lang] || cust.en}:`;
+
+  const flavorOk = state.flavor === currentOrder.flavor;
+  const fillingOk = state.filling === currentOrder.filling && state.fillingAmount > 10;
+  const garnishOk = state.garnishes.includes(currentOrder.garnish);
+
+  el.orderChips.innerHTML = `
+    <span class="order-chip ${flavorOk ? 'is-done' : ''}">${flavorOk ? '✓ ' : ''}${s.flavors[currentOrder.flavor]}</span>
+    <span class="order-chip ${fillingOk ? 'is-done' : ''}">${fillingOk ? '✓ ' : ''}${s.fillings[currentOrder.filling]}</span>
+    <span class="order-chip ${garnishOk ? 'is-done' : ''}">${garnishOk ? '✓ ' : ''}${s.garnishes[currentOrder.garnish]}</span>
+  `;
+}
 
 function createInitialState() {
   return {
@@ -154,9 +207,12 @@ function updateMeters() {
   el.meterSubRow.hidden = true;
   el.meterSweet.style.display = 'block';
 
+  el.btnNext.classList.remove('is-golden');
+
   if (state.step === 0) {
     el.meterLabel.textContent = s.meterMix;
-    el.meterValue.textContent = `${Math.round(state.mixProgress)}%`;
+    const batterStage = state.mixProgress < 35 ? s.batterLumpy : state.mixProgress <= 75 ? s.batterRibbon : s.batterOver;
+    el.meterValue.textContent = `${Math.round(state.mixProgress)}% (${batterStage})`;
     el.meterFill.style.width = `${Math.min(100, state.mixProgress)}%`;
     el.meterSweet.style.left = '35%';
     el.meterSweet.style.width = '40%';
@@ -185,6 +241,9 @@ function updateMeters() {
     el.meterSubRow.hidden = false;
     el.meterSubLabel.textContent = s.meterPied;
     el.meterSubValue.textContent = `${Math.round(state.piedGrowth)}%`;
+    if (state.bakeProgress >= 45 && state.bakeProgress <= 73 && !state.cracked) {
+      el.btnNext.classList.add('is-golden');
+    }
   } else {
     el.meterLabel.textContent = s.meterFill;
     el.meterValue.textContent = `${Math.round(state.fillingAmount)}%`;
@@ -192,6 +251,7 @@ function updateMeters() {
     el.meterSweet.style.left = '30%';
     el.meterSweet.style.width = '48%';
   }
+  renderOrderBar();
 }
 
 function renderControls() {
@@ -231,6 +291,7 @@ function renderControls() {
         state.flavor = btn.dataset.flavor;
         renderControls();
         renderStage();
+        renderOrderBar();
       });
     });
     c.querySelectorAll('[data-mixin]').forEach((btn) => {
@@ -334,6 +395,7 @@ function renderControls() {
         state.filling = btn.dataset.filling;
         renderControls();
         renderStage();
+        renderOrderBar();
       });
     });
     bindHoldButton('btn-fill-hold', (on) => { state.isFillingPipe = on; });
@@ -359,6 +421,7 @@ function renderControls() {
         }
         renderControls();
         renderStage();
+        renderOrderBar();
       });
     });
   }
@@ -549,6 +612,43 @@ function serveMacaron() {
     <span class="meta-chip">${s.meterBake}: ${Math.round(state.bakeProgress)}%</span>
   `;
 
+  if (gameMode === 'order') {
+    const res = evaluateOrder(currentOrder, state, ending);
+    stats.score += res.reward;
+    stats.streak = res.rank === 'S' || res.rank === 'A' ? stats.streak + 1 : 0;
+    saveStats(stats);
+    renderOrderBar();
+
+    const checkLabels = {
+      flavor: s.orderCheckFlavor,
+      filling: s.orderCheckFilling,
+      garnish: s.orderCheckGarnish,
+      craft: s.orderCheckCraft
+    };
+    el.resultOrderBox.hidden = false;
+    el.resultOrderBox.innerHTML = `
+      <div class="result-order-head">
+        <span>${s.orderRankLabel} (+${res.reward})</span>
+        <span class="rank-badge rank-${res.rank}">${res.rank}</span>
+      </div>
+      <div class="result-order-checks">
+        ${res.checks.map((c) => `
+          <span class="meta-chip">${c.ok ? '✅' : '❌'} ${checkLabels[c.key]}</span>
+        `).join('')}
+      </div>
+    `;
+    if (res.rank === 'S' || res.rank === 'A') {
+      fx.spawn(0.5, 0.3, 28, { color: '#f7cf46', vxRange: [-3, 3], vyRange: [-4, 1], shape: 'rect', life: 60 });
+      fx.spawn(0.5, 0.3, 20, { color: '#ff6b9d', vxRange: [-3, 3], vyRange: [-4, 1], shape: 'rect', life: 60 });
+    }
+  } else {
+    el.resultOrderBox.hidden = true;
+  }
+
+  if (isNew) {
+    fx.spawn(0.5, 0.35, 18, { color: '#8db379', vxRange: [-2.5, 2.5], vyRange: [-3.5, 0], shape: 'rect', life: 55 });
+  }
+
   el.resultDialog.showModal();
 }
 
@@ -566,6 +666,7 @@ function renderCollection() {
     const globalIdx = ENDINGS.indexOf(e) + 1;
     const isUnlocked = unlocked.has(e.id);
     const loc = e[lang] || e.en;
+    const hint = ENDING_HINTS[e.id]?.[lang] || '';
     return `
       <article class="ending-card ${isUnlocked ? '' : 'is-locked'}">
         <div class="ending-card-head">
@@ -574,6 +675,7 @@ function renderCollection() {
         </div>
         <h2 class="ending-card-title">${isUnlocked ? loc.title : s.lockedTitle}</h2>
         <p class="ending-card-desc">${isUnlocked ? loc.desc : s.lockedDesc}</p>
+        ${!isUnlocked && hint ? `<p class="ending-card-hint">${hint}</p>` : ''}
       </article>
     `;
   }).join('');
@@ -654,6 +756,12 @@ function tick(now) {
     if (state.piedGrowth >= 45 && !state.calloutFlags.pied) {
       state.calloutFlags.pied = true;
       spawnCallout(s.callouts.pied, 50, 36);
+    }
+
+    if (state.bakeProgress >= 45 && !state.calloutFlags.golden) {
+      state.calloutFlags.golden = true;
+      audio.ovenDing();
+      spawnCallout(s.goldenWindow, 50, 26);
     }
 
     if (state.bakeProgress >= 80 && !state.calloutFlags.burning) {
@@ -768,8 +876,25 @@ document.querySelectorAll('.col-tab').forEach((tab) => {
   });
 });
 
+document.querySelectorAll('.mode-btn').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    audio.click();
+    gameMode = btn.dataset.mode;
+    renderOrderBar();
+  });
+});
+
+el.btnNewOrder.addEventListener('click', () => {
+  audio.click();
+  currentOrder = generateOrder();
+  renderOrderBar();
+});
+
 el.btnPlayAgain.addEventListener('click', () => {
   el.resultDialog.close();
+  if (gameMode === 'order') {
+    currentOrder = generateOrder();
+  }
   resetGame();
 });
 

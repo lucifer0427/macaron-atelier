@@ -78,6 +78,25 @@
       </div>
     </nav>
 
+    <!-- Customer Order Ticket Bar -->
+    <section class="order-bar" aria-label="Customer Order">
+      <div class="order-mode-group" role="group" aria-label="Game Mode">
+        <button type="button" class="mode-btn is-active" data-mode="order" data-i18n="modeOrder">📋 訂單挑戰</button>
+        <button type="button" class="mode-btn" data-mode="free" data-i18n="modeFree">🎨 自由創作</button>
+      </div>
+
+      <div id="order-ticket" class="order-ticket">
+        <span id="order-customer" class="order-customer"></span>
+        <div id="order-chips" class="order-chips"></div>
+        <button type="button" id="btn-new-order" class="mini-btn" data-i18n="newOrderBtn">換單</button>
+      </div>
+
+      <div class="score-pills">
+        <span class="score-pill"><span data-i18n="scoreLabel">評價</span> <strong id="score-val">0</strong></span>
+        <span class="score-pill">🔥 <span data-i18n="streakLabel">連勝</span> <strong id="streak-val">0</strong></span>
+      </div>
+    </section>
+
     <!-- Main Patisserie Bench -->
     <main class="bench-layout">
       <!-- Interactive Stage Viewport -->
@@ -143,6 +162,7 @@
       <p id="result-stars" class="result-stars" aria-label="Rating"></p>
       <p id="result-desc" class="result-desc"></p>
       <div class="result-meta" id="result-meta"></div>
+      <div class="result-order-box" id="result-order-box" hidden></div>
       <div class="dialog-actions">
         <button type="button" id="btn-result-collection" class="btn-secondary" data-i18n="viewCollection">查看圖鑑</button>
         <button type="button" id="btn-play-again" class="btn-primary" autofocus data-i18n="playAgain">再做一顆</button>

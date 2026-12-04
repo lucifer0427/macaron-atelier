@@ -833,3 +833,157 @@ dialog::backdrop {
   line-height: 1.5;
   color: var(--ink-soft);
 }
+
+/* Order Ticket Bar */
+.order-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 14px;
+  background: var(--bg-card);
+  border: 2px solid var(--line);
+  border-radius: 16px;
+  box-shadow: 0 4px 12px rgb(60 38 30 / 0.05);
+}
+
+.order-mode-group {
+  display: inline-flex;
+  background: var(--bg-bench);
+  padding: 3px;
+  border-radius: 12px;
+  border: 1.5px solid var(--line);
+}
+
+.mode-btn {
+  border: none;
+  background: transparent;
+  padding: 5px 10px;
+  border-radius: 9px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--ink-soft);
+}
+
+.mode-btn.is-active {
+  background: var(--bg-card);
+  color: var(--ink);
+  box-shadow: 0 1px 4px rgb(60 38 30 / 0.12);
+}
+
+.order-ticket {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  flex: 1;
+}
+
+.order-ticket[hidden] {
+  display: none;
+}
+
+.order-customer {
+  font-weight: 700;
+  font-size: 0.85rem;
+  color: var(--ink);
+}
+
+.order-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.order-chip {
+  font-size: 0.76rem;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: #fff2f5;
+  border: 1.5px solid #f2c2cf;
+  color: var(--ink);
+}
+
+.order-chip.is-done {
+  background: #edf7e8;
+  border-color: var(--pistachio);
+  color: #3f612f;
+}
+
+.mini-btn {
+  padding: 4px 9px;
+  border-radius: 999px;
+  border: 1.5px solid var(--line);
+  background: #fff;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.score-pills {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.score-pill {
+  font-size: 0.8rem;
+  font-weight: 700;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: var(--bg-bench);
+  border: 1.5px solid var(--line);
+}
+
+.result-order-box {
+  background: var(--bg-bench);
+  border: 1.5px solid var(--line);
+  border-radius: 14px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.84rem;
+}
+
+.result-order-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-weight: 700;
+}
+
+.rank-badge {
+  padding: 2px 10px;
+  border-radius: 999px;
+  color: #fff;
+  font-weight: 700;
+}
+
+.rank-S { background: #d49b35; }
+.rank-A { background: #6b9e54; }
+.rank-B { background: #5b8ec9; }
+.rank-C { background: #9c7a6c; }
+
+.result-order-checks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.ending-card-hint {
+  margin: 2px 0 0;
+  font-size: 0.74rem;
+  color: #8c5c49;
+  font-weight: 600;
+}
+
+.btn-primary.is-golden {
+  animation: golden-pulse 700ms ease-in-out infinite alternate;
+}
+
+@keyframes golden-pulse {
+  from { box-shadow: 0 0 0 0 rgb(212 155 53 / 0.5), var(--shadow-btn); }
+  to { box-shadow: 0 0 18px 4px rgb(212 155 53 / 0.75), var(--shadow-btn); }
+}
