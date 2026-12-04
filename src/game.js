@@ -155,6 +155,7 @@ function createInitialState() {
     fillingAmount: 0,
     capped: false,
     garnishes: [],
+    served: false,
     isStirring: false,
     isPiping: false,
     isFanning: false,
@@ -614,10 +615,12 @@ function serveMacaron() {
 
   if (gameMode === 'order') {
     const res = evaluateOrder(currentOrder, state, ending);
-    stats.score += res.reward;
-    stats.streak = res.rank === 'S' || res.rank === 'A' ? stats.streak + 1 : 0;
-    saveStats(stats);
-    renderOrderBar();
+    if (!state.served) {
+      stats.score += res.reward;
+      stats.streak = res.rank === 'S' || res.rank === 'A' ? stats.streak + 1 : 0;
+      saveStats(stats);
+      renderOrderBar();
+    }
 
     const checkLabels = {
       flavor: s.orderCheckFlavor,
@@ -649,6 +652,7 @@ function serveMacaron() {
     fx.spawn(0.5, 0.35, 18, { color: '#8db379', vxRange: [-2.5, 2.5], vyRange: [-3.5, 0], shape: 'rect', life: 55 });
   }
 
+  state.served = true;
   el.resultDialog.showModal();
 }
 
