@@ -3,12 +3,15 @@ import { audio } from './audio.js';
 import { ParticleFX } from './particles.js';
 import { FLAVOR_PALETTE, FILLING_COLORS, renderStageSVG, renderFinishedMacaronSVG } from './svg.js';
 import { ENDINGS, evaluateEnding } from './endings.js';
+import { MacaronScene3D } from './scene3d.js';
 
 const STORAGE_ENDINGS = 'macaron_atelier_endings_v1';
 const STORAGE_LANG = 'macaron_atelier_lang_v1';
 
 const el = {
+  threeStage: document.getElementById('three-stage'),
   svgStage: document.getElementById('svg-stage'),
+  orbitHint: document.getElementById('orbit-hint'),
   fxCanvas: document.getElementById('fx-canvas'),
   callouts: document.getElementById('floating-callouts'),
   stageViewport: document.getElementById('stage-viewport'),
@@ -47,6 +50,14 @@ const el = {
 };
 
 const fx = new ParticleFX(el.fxCanvas);
+let scene3d = null;
+try {
+  scene3d = new MacaronScene3D(el.threeStage);
+  el.svgStage.hidden = true;
+} catch {
+  el.threeStage.hidden = true;
+  el.svgStage.hidden = false;
+}
 
 function loadUnlocked() {
   try {
@@ -261,19 +272,7 @@ function renderControls() {
       state.isPiping = on;
       renderStage();
     });
-    document.getElementById('btn-tap-tray').addEventListener('click', () => {
-      audio.trayTap();
-      state.trayTaps += 1;
-      if (state.bubbles > 0) {
-        state.bubbles -= 1;
-        fx.spawn(0.35, 0.52, 6, { color: '#ffffff', sizeRange: [2, 4] });
-        fx.spawn(0.65, 0.52, 6, { color: '#ffffff', sizeRange: [2, 4] });
-        spawnCallout(s.callouts.popBubble, 50, 38);
-      }
-      renderControls();
-      renderStage();
-      updateMeters();
-    });
+    document.getElementById('btn-tap-tray').addEventListener('click', handleTapTray);
   } else if (state.step === 2) {
     c.innerHTML = `
       <button type="button" id="btn-fan-hold" class="action-hold-btn">${s.fanHold}</button>
@@ -396,12 +395,32 @@ function bindHoldButton(id, onChange) {
   });
 }
 
+function handleTapTray() {
+  const s = t();
+  audio.trayTap();
+  state.trayTaps += 1;
+  scene3d?.triggerTrayBounce();
+  if (state.bubbles > 0) {
+    state.bubbles -= 1;
+    fx.spawn(0.35, 0.52, 6, { color: '#ffffff', sizeRange: [2, 4] });
+    fx.spawn(0.65, 0.52, 6, { color: '#ffffff', sizeRange: [2, 4] });
+    spawnCallout(s.callouts.popBubble, 50, 38);
+  }
+  renderControls();
+  renderStage();
+  updateMeters();
+}
+
 function renderStage() {
   const s = t();
   const hints = [s.hintMix, s.hintPipe, s.hintRest, s.hintBake, s.hintFill];
   el.stageBadge.textContent = `STEP ${state.step + 1} / 5`;
   el.stageHint.textContent = hints[state.step];
-  el.svgStage.innerHTML = renderStageSVG(state);
+  el.orbitHint.hidden = !(scene3d && state.step === 4);
+
+  if (!scene3d) {
+    el.svgStage.innerHTML = renderStageSVG(state);
+  }
 
   if (state.step === 3) {
     el.btnNextLabel.textContent = s.bakeOutBtn;
@@ -419,8 +438,9 @@ function renderStage() {
   }
 }
 
-// Direct bowl swirling interaction on Stage 0 (clientX/clientY works reliably on both touch & mouse)
+// Direct 3D/2D viewport interactions (Step 0 bowl swirl, Step 1 direct mat pipe / tray tap)
 let swirlingInViewport = false;
+let pipingInViewport = false;
 let lastSwirlX = 0;
 let lastSwirlY = 0;
 el.stageViewport.addEventListener('pointerdown', (e) => {
@@ -429,6 +449,18 @@ el.stageViewport.addEventListener('pointerdown', (e) => {
     lastSwirlX = e.clientX;
     lastSwirlY = e.clientY;
     el.stageViewport.setPointerCapture(e.pointerId);
+  } else if (state.step === 1 && scene3d) {
+    const hit = scene3d.hitTestMat(e.clientX, e.clientY);
+    if (hit === 'shell0' || hit === 'shell1') {
+      state.activeShell = hit === 'shell0' ? 0 : 1;
+      state.isPiping = true;
+      pipingInViewport = true;
+      el.stageViewport.setPointerCapture(e.pointerId);
+      renderControls();
+      updateMeters();
+    } else if (hit === 'tray') {
+      handleTapTray();
+    }
   }
 });
 el.stageViewport.addEventListener('pointermove', (e) => {
@@ -441,8 +473,15 @@ el.stageViewport.addEventListener('pointermove', (e) => {
     }
   }
 });
-el.stageViewport.addEventListener('pointerup', () => { swirlingInViewport = false; });
-el.stageViewport.addEventListener('pointercancel', () => { swirlingInViewport = false; });
+const stopViewportHold = () => {
+  swirlingInViewport = false;
+  if (pipingInViewport) {
+    pipingInViewport = false;
+    state.isPiping = false;
+  }
+};
+el.stageViewport.addEventListener('pointerup', stopViewportHold);
+el.stageViewport.addEventListener('pointercancel', stopViewportHold);
 
 function advanceMix(amount) {
   const s = t();
@@ -604,6 +643,7 @@ function tick(now) {
       if ((state.skinProgress < 50 && Math.random() < dt * 0.65) || (state.heat === 'hi' && state.bakeProgress > 34 && Math.random() < dt * 0.45)) {
         state.cracked = true;
         audio.crack();
+        scene3d?.triggerShake(0.1);
         spawnCallout(s.callouts.cracked, 50, 35);
       }
     }
@@ -651,6 +691,7 @@ function tick(now) {
     }
   }
 
+  scene3d?.update(dt, state);
   requestAnimationFrame(tick);
 }
 

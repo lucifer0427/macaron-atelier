@@ -10,6 +10,14 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Noto+Sans+JP:wght@400;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="./styles.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://unpkg.com/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
 </head>
 <body>
   <div class="app-shell">
@@ -80,9 +88,11 @@
         </div>
 
         <div id="stage-viewport" class="stage-viewport">
+          <div id="three-stage" class="three-stage"></div>
           <div id="svg-stage" class="svg-stage"></div>
           <canvas id="fx-canvas" class="fx-canvas" aria-hidden="true"></canvas>
           <div id="floating-callouts" class="floating-callouts" aria-hidden="true"></div>
+          <div id="orbit-hint" class="orbit-hint" hidden data-i18n="orbitHint">🔄 拖曳畫面可 360° 旋轉欣賞</div>
         </div>
 
         <!-- Status Meter Bar -->
